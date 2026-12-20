@@ -6,7 +6,7 @@ if (args.length === 0 || args.includes('-h') || args.includes('--help')) {
     console.log(`Usage: genava <seed> [options]
 
 Options:
-  --theme <name>         Theme name (default: default)
+  --theme <name>         Theme name (default: lemm)
   --load <package|path>  Load an additional theme before rendering
   --background <color>   Background color, or "transparent"
   --saturation <0-1>     Override color saturation

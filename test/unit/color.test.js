@@ -63,7 +63,7 @@ describe('color', () => {
     assert.deepEqual([...data.subarray(0, 3)], [255, 255, 255]);
   });
 
-  it('recolors default-theme fills and leaves outlines alone', async () => {
+  it('recolors classic-theme fills and leaves outlines alone', async () => {
     const input = await sharp({
       create: { width: 2, height: 1, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
     })

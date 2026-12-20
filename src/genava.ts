@@ -19,7 +19,7 @@ export class Genava {
 
   constructor(options: GenavaOptions = {}) {
     this.#defaults = {
-      theme: options.theme ?? 'default',
+      theme: options.theme ?? 'lemm',
       background: options.background ?? '#ffffff',
       size: options.size,
       saturation: options.saturation,

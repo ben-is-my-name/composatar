@@ -4,21 +4,32 @@ Generate a deterministic composite avatar from a seed. A theme supplies layered 
 
 Two themes ship with the package:
 
-- `default` uses Andreas Gohr's MonsterID parts, with a seed-based body color.
-- `lemm` uses Katherine Garner's hand-drawn MonsterID parts, with seeded HSL colorization.
+- `lemm` is the default. It uses Katherine Garner's hand-drawn MonsterID parts, with seeded HSL colorization.
+- `classic` uses Andreas Gohr's MonsterID parts, with a seed-based body color.
 
 ## Example avatars
-
-### default theme
-
-![default123](themes/default/examples/default123.png)
-![ff213](themes/default/examples/ff213.png)
 
 ### lemm theme
 
 ![a232h42h](themes/lemm/examples/a232h42h.png)
 ![bododo](themes/lemm/examples/bododo.png)
 ![yar](themes/lemm/examples/yar.png)
+
+### classic theme
+
+![default123](themes/classic/examples/default123.png)
+![ff213](themes/classic/examples/ff213.png)
+
+### transparent and dark backgrounds
+
+Transparent examples have no fill, so they take on the page background.
+
+![yar on a transparent background](themes/lemm/examples/yar-transparent.png)
+![yar on a dark background](themes/lemm/examples/yar-dark.png)
+![alice on a transparent background](themes/lemm/examples/alice-transparent.png)
+![alice on a dark background](themes/lemm/examples/alice-dark.png)
+![default123 on a transparent background](themes/classic/examples/default123-transparent.png)
+![default123 on a dark background](themes/classic/examples/default123-dark.png)
 
 ## Installation
 
@@ -42,7 +53,6 @@ import { writeFile } from 'node:fs/promises';
 import genava from 'genava';
 
 const image = await genava.avatar('alice@example.com', {
-  theme: 'lemm',
   size: 128,
   background: '#ffffff',
 });
@@ -55,28 +65,28 @@ Create an isolated instance when you want your own defaults or theme set:
 ```js
 import { createGenava } from 'genava';
 
-const avatars = createGenava({ theme: 'default', size: 96 });
+const avatars = createGenava({ theme: 'classic', size: 96 });
 const image = await avatars.avatar('bob');
 ```
 
 `plan()` returns the selected parts and colors without rendering, which is useful for debugging or caching keys:
 
 ```js
-const plan = await genava.plan('alice@example.com', { theme: 'lemm' });
+const plan = await genava.plan('alice@example.com');
 ```
 
 ### Options
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `theme` | `"default"` | Registered theme name |
+| `theme` | `"lemm"` | Registered theme name |
 | `background` | `"#ffffff"` | Background color, or `"transparent"` |
 | `size` | theme size | Output width and height in pixels |
 | `saturation` | theme default | Optional saturation override, as `0-1` or `{ min, max }` |
 
 Lemm keeps its original saturation range unless `saturation` is set. Parts marked `"white"` stay dark line art on light or transparent backgrounds, and invert to light ink on dark backgrounds.
 
-The default theme recolors each body from the seed, so the same body shape can appear in different colors.
+The classic theme recolors each body from the seed, so the same body shape can appear in different colors.
 
 The same seed, theme, and options always produce the same PNG. Cache generated files if you serve the same seed often.
 
@@ -140,14 +150,15 @@ A theme directory contains `theme.json` and PNG files named `{layer}_{variant}.p
 
 `variants` can be a count or an explicit list. Palette values may be `"random"`, `"fill"`, `"white"`, or a hue range such as `{ "hue": [0.6, 0.75] }`.
 
-See `themes/default/theme.json` and `themes/lemm/theme.json` for the built-in themes.
+See `themes/lemm/theme.json` and `themes/classic/theme.json` for the built-in themes.
 
 ## CLI
 
 ```bash
-npx genava some-user-id --theme lemm --size 120 --out avatar.png
-npx genava some-user-id --theme lemm --background transparent --out avatar.png
-npx genava some-user-id --theme lemm --saturation 0.9 --out avatar.png
+npx genava some-user-id --size 120 --out avatar.png
+npx genava some-user-id --theme classic --out classic.png
+npx genava some-user-id --background transparent --out avatar.png
+npx genava some-user-id --saturation 0.9 --out avatar.png
 npx genava some-user-id --load ./themes/sketch --theme sketch --out sketch.png
 ```
 

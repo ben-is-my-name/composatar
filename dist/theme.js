@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ThemeNotFoundError, ThemeValidationError } from './errors.js';
 const SAFE_NAME = /^[A-Za-z0-9._-]+$/;
 const builtinsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'themes');
-export const builtinThemeNames = ['default', 'lemm'];
+export const builtinThemeNames = ['lemm', 'classic'];
 export function builtinThemePath(name) {
     return path.join(builtinsDir, name);
 }

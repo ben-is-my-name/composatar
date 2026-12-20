@@ -18,7 +18,7 @@ import type {
 const SAFE_NAME = /^[A-Za-z0-9._-]+$/;
 const builtinsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'themes');
 
-export const builtinThemeNames = ['default', 'lemm'] as const;
+export const builtinThemeNames = ['lemm', 'classic'] as const;
 
 export function builtinThemePath(name: string): string {
   return path.join(builtinsDir, name);

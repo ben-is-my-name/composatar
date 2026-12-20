@@ -5,8 +5,10 @@ import genava, { createGenava } from '../../dist/index.js';
 import { isPng } from '../helpers.js';
 
 describe('avatar generation', () => {
-  it('renders the built-in default theme', async () => {
+  it('renders the built-in lemm theme by default', async () => {
     const image = await genava.avatar('default123');
+    const plan = await genava.plan('default123');
+    assert.equal(plan.theme, 'lemm');
     assert.equal(isPng(image), true);
     const meta = await sharp(image).metadata();
     assert.equal(meta.width, 120);
@@ -14,16 +16,23 @@ describe('avatar generation', () => {
     assert.equal(meta.format, 'png');
   });
 
-  it('seeds default-theme body color independently of body shape', async () => {
-    const first = await genava.plan('default-a');
-    const second = await genava.plan('default-b');
+  it('renders the classic theme when requested', async () => {
+    const image = await genava.avatar('default123', { theme: 'classic' });
+    const plan = await genava.plan('default123', { theme: 'classic' });
+    assert.equal(plan.theme, 'classic');
+    assert.equal(isPng(image), true);
+  });
+
+  it('seeds classic-theme body color independently of body shape', async () => {
+    const first = await genava.plan('default-a', { theme: 'classic' });
+    const second = await genava.plan('default-b', { theme: 'classic' });
     assert.equal(first.palette.body.type, 'fill');
     assert.equal(second.palette.body.type, 'fill');
 
     const seen = new Map();
     let pair = null;
     for (let i = 0; i < 80 && !pair; i += 1) {
-      const plan = await genava.plan(`body-color-${i}`);
+      const plan = await genava.plan(`body-color-${i}`, { theme: 'classic' });
       const body = plan.layers.find((layer) => layer.name === 'body');
       const previous = seen.get(body.variant);
       if (previous) {
