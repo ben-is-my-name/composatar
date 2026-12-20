@@ -1,74 +1,170 @@
-## Node Js genava
+# genava
 
-Generate a unique composite avatar image from random source parts (arms, legs, body, etc), based on a seed.
+Generate a deterministic composite avatar from a seed. A theme supplies layered parts such as body, eyes, and mouth; genava selects those parts from the seed and renders a PNG.
 
-Requires [GraphicsMagick](http://www.graphicsmagick.org/) to be installed.
+Two themes ship with the package:
 
-There are currently two themes: "default" is a port of the monsterid theme from PHP and "lemm" is a port of the hand-drawn monster parts included with the Wordpress monsterid plugin. 
-
-Note that generating images can be processor and memory intensive, so it is highly recommended that all files generated are cached, as seen in the example below.
+- `default` uses Andreas Gohr's MonsterID parts, with a seed-based body color.
+- `lemm` uses Katherine Garner's hand-drawn MonsterID parts, with seeded HSL colorization.
 
 ## Example avatars
 
 ### default theme
-![default123](/themes/default/examples/default123.png)
-![ff213](/themes/default/examples/ff213.png)
+
+![default123](themes/default/examples/default123.png)
+![ff213](themes/default/examples/ff213.png)
 
 ### lemm theme
-![a232h42h](/themes/lemm/examples/a232h42h.png)
-![bododo](/themes/lemm/examples/bododo.png)
-![yar](/themes/lemm/examples/yar.png)
+
+![a232h42h](themes/lemm/examples/a232h42h.png)
+![bododo](themes/lemm/examples/bododo.png)
+![yar](themes/lemm/examples/yar.png)
 
 ## Installation
 
-    $ npm install genava
-
-## How to use
-```js
-  var genava = require('genava');
-  var fs = require('fs');
-  
-  // create a function that caches your avatar so you're not generating it every time you need it
-  function avatar(user_id, options, cb) {
-    var filename = './avatarcache/'+user_id+'.w.png'; // filename for our cached image
-    fs.exists(filename, function(exists) {
-      if(exists) return cb(null, filename);
-      else {
-        genava.gen(user_id, options, function(err, file) {
-          return fs.writeFile(filename, file, {encoding:'binary'}, function(err) {
-            return cb(err, filename);
-          });
-        });
-      }
-    });
-  };
-  
-  // create an avatar with the included "lemm" theme on a white background
-  avatar(some_user_id, {theme:'lemm', bg:'#ffffff'}, function(err, filename) {
-    console.log("Saved avatar as: "+filename);
-  });
-  
-  // create an avatar with the included "default" theme on a black background
-  avatar(some_user_id, {bg:'#000000'}, function(err, filename) {
-    console.log("Saved avatar as: "+filename);
-  });
-  
-  // create an avatar with your own theme. see config.json files in included theme directories for details.
-  avatar(some_user_id, {theme:'/path/to/custom/theme'}, function(err, filename) {
-    console.log("Saved avatar as: "+filename);
-  });
-  
+```bash
+npm install genava
 ```
 
-## TODO
+Node.js 20 or newer is required.
 
-* option to specify size of resultant image
-* option to disable any heavy image manipulation and/or tweak theme settings
-* function to handle caching of avatars
-* more built-in themes (just submit a pull request or email them to me)
+From a clone of this repository:
+
+```bash
+pnpm install
+pnpm build
+```
+
+## Usage
+
+```js
+import { writeFile } from 'node:fs/promises';
+import genava from 'genava';
+
+const image = await genava.avatar('alice@example.com', {
+  theme: 'lemm',
+  size: 128,
+  background: '#ffffff',
+});
+
+await writeFile('./avatarcache/alice.png', image);
+```
+
+Create an isolated instance when you want your own defaults or theme set:
+
+```js
+import { createGenava } from 'genava';
+
+const avatars = createGenava({ theme: 'default', size: 96 });
+const image = await avatars.avatar('bob');
+```
+
+`plan()` returns the selected parts and colors without rendering, which is useful for debugging or caching keys:
+
+```js
+const plan = await genava.plan('alice@example.com', { theme: 'lemm' });
+```
+
+### Options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `theme` | `"default"` | Registered theme name |
+| `background` | `"#ffffff"` | Background color, or `"transparent"` |
+| `size` | theme size | Output width and height in pixels |
+| `saturation` | theme default | Optional saturation override, as `0-1` or `{ min, max }` |
+
+Lemm keeps its original saturation range unless `saturation` is set. Parts marked `"white"` stay dark line art on light or transparent backgrounds, and invert to light ink on dark backgrounds.
+
+The default theme recolors each body from the seed, so the same body shape can appear in different colors.
+
+The same seed, theme, and options always produce the same PNG. Cache generated files if you serve the same seed often.
+
+## Loading themes
+
+`load()` registers a theme from a package name, directory, file URL, module, or in-memory definition:
+
+```js
+import { createGenava } from 'genava';
+
+const avatars = createGenava();
+
+await avatars.load('genava-theme-robots');
+await avatars.load('./themes/sketch');
+await avatars.load({
+  name: 'badge',
+  width: 64,
+  height: 64,
+  layers: [
+    {
+      name: 'mark',
+      variants: ['dot'],
+      assets: { dot: pngBuffer },
+    },
+  ],
+});
+
+const image = await avatars.avatar('alice', { theme: 'badge' });
+```
+
+A theme package can point at its definition from `package.json`:
+
+```json
+{
+  "name": "genava-theme-robots",
+  "genava": {
+    "theme": "./theme.json"
+  }
+}
+```
+
+## Theme format
+
+A theme directory contains `theme.json` and PNG files named `{layer}_{variant}.png`.
+
+```json
+{
+  "name": "sketch",
+  "width": 120,
+  "height": 120,
+  "palette": {
+    "body": "random",
+    "white": "white"
+  },
+  "layers": [
+    { "name": "body", "variants": 8, "color": "body" },
+    { "name": "eyes", "variants": ["round", "wide"] }
+  ]
+}
+```
+
+`variants` can be a count or an explicit list. Palette values may be `"random"`, `"fill"`, `"white"`, or a hue range such as `{ "hue": [0.6, 0.75] }`.
+
+See `themes/default/theme.json` and `themes/lemm/theme.json` for the built-in themes.
+
+## CLI
+
+```bash
+npx genava some-user-id --theme lemm --size 120 --out avatar.png
+npx genava some-user-id --theme lemm --background transparent --out avatar.png
+npx genava some-user-id --theme lemm --saturation 0.9 --out avatar.png
+npx genava some-user-id --load ./themes/sketch --theme sketch --out sketch.png
+```
+
+## Development
+
+```bash
+pnpm install
+pnpm test
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
 
 ## Credits
 
-* [Andreas Gohr](http://www.splitbrain.org/personal) for the original PHP monsterid library and concept.
-* [Gabriele D'arrigo](https://github.com/gabrieledarrigo) for the nodejs conversion this was based on.
-* [Katherine Garner](http://kathgarner.com/) for creating the hand-drawn monster theme "Lemm".
+- [Andreas Gohr](http://www.splitbrain.org/personal) for the original PHP MonsterID library and concept.
+- [Gabriele D'arrigo](https://github.com/gabrieledarrigo) for the Node.js conversion this was based on.
+- [Katherine Garner](http://kathgarner.com/) for the hand-drawn "Lemm" monster theme.
+- [Scott Sherrill-Mix](http://scott.sherrillmix.com/) for the WordPress MonsterID colorization rules used by the Lemm theme.

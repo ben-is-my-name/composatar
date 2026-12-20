@@ -1,8 +1,25 @@
 {
   "name": "genava",
-  "version": "2.0.0",
-  "description": "Generate a composite avatar image from random source parts (arms, legs, body, etc); based on monsterid",
-  "main": "index.js",
+  "version": "3.0.0",
+  "description": "Generate deterministic composite avatars from theme parts",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "genava": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "themes",
+    "README.md",
+    "LICENSE"
+  ],
   "author": "Ben Irvin <ben@innerdvations.com> (https://github.com/innerdvations)",
   "keywords": [
     "monsterid",
@@ -17,19 +34,27 @@
     "type": "git",
     "url": "https://github.com/innerdvations/genava.git"
   },
-  "dependencies": {
-    "gm": "*",
-    "temp": "*",
-    "random-seed": "*",
-    "crypto": "0.0.3",
-    "async": "*"
-  },
   "bugs": {
     "url": "https://github.com/innerdvations/genava/issues"
   },
   "homepage": "https://github.com/innerdvations/genava",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
   },
-  "license": "MIT"
+  "scripts": {
+    "build": "tsc && chmod +x dist/cli.js",
+    "pretest": "tsc && chmod +x dist/cli.js",
+    "test": "node --test test/unit/*.test.js test/integration/*.test.js",
+    "test:unit": "tsc && node --test test/unit/*.test.js",
+    "test:integration": "tsc && node --test test/integration/*.test.js",
+    "genava": "node ./dist/cli.js"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3"
+  }
 }

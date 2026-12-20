@@ -1,0 +1,19 @@
+{
+  "name": "default",
+  "author": "Andreas Gohr",
+  "version": "1.0.0",
+  "width": 120,
+  "height": 120,
+  "background": "#ffffff",
+  "palette": {
+    "body": "fill"
+  },
+  "layers": [
+    { "name": "legs", "variants": 5 },
+    { "name": "hair", "variants": 5 },
+    { "name": "arms", "variants": 5 },
+    { "name": "body", "variants": 15, "color": "body" },
+    { "name": "eyes", "variants": 15 },
+    { "name": "mouth", "variants": 10 }
+  ]
+}
