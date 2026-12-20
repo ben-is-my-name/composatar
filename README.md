@@ -2,7 +2,7 @@
 
 Generate a deterministic composite avatar from a seed. A theme supplies layered parts; composatar selects those parts from the seed and renders a PNG.
 
-The npm package is `@baronvoninternet/composatar`. It is a general avatar generator. Themes decide what the parts look like. The source repository is [innerdvations/genava](https://github.com/innerdvations/genava). Two themes ship with it:
+The npm package is `@baronvoninternet/composatar`. It is a general avatar generator. Themes decide what the parts look like. The source repository is [innerdvations/composatar](https://github.com/innerdvations/composatar). Two themes ship with it:
 
 - `lemm` is the default. It uses Katherine Garner's hand-drawn MonsterID parts, with seeded HSL colorization.
 - `classic` uses Andreas Gohr's MonsterID parts, with a seed-based body color.

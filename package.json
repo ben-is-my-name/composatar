@@ -32,12 +32,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/innerdvations/genava.git"
+    "url": "git+https://github.com/innerdvations/composatar.git"
   },
   "bugs": {
-    "url": "https://github.com/innerdvations/genava/issues"
+    "url": "https://github.com/innerdvations/composatar/issues"
   },
-  "homepage": "https://github.com/innerdvations/genava",
+  "homepage": "https://github.com/innerdvations/composatar",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
