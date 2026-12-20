@@ -1,8 +1,8 @@
-# genava
+# composatar
 
-Generate a deterministic composite avatar from a seed. A theme supplies layered parts such as body, eyes, and mouth; genava selects those parts from the seed and renders a PNG.
+Generate a deterministic composite avatar from a seed. A theme supplies layered parts; composatar selects those parts from the seed and renders a PNG.
 
-Two themes ship with the package:
+The npm package is `@baronvoninternet/composatar`. It is a general avatar generator. Themes decide what the parts look like. The source repository is [innerdvations/genava](https://github.com/innerdvations/genava). Two themes ship with it:
 
 - `lemm` is the default. It uses Katherine Garner's hand-drawn MonsterID parts, with seeded HSL colorization.
 - `classic` uses Andreas Gohr's MonsterID parts, with a seed-based body color.
@@ -34,7 +34,7 @@ Transparent examples have no fill, so they take on the page background.
 ## Installation
 
 ```bash
-npm install genava
+npm install @baronvoninternet/composatar
 ```
 
 Node.js 20 or newer is required.
@@ -50,9 +50,9 @@ pnpm build
 
 ```js
 import { writeFile } from 'node:fs/promises';
-import genava from 'genava';
+import composatar from '@baronvoninternet/composatar';
 
-const image = await genava.avatar('alice@example.com', {
+const image = await composatar.avatar('alice@example.com', {
   size: 128,
   background: '#ffffff',
 });
@@ -63,16 +63,16 @@ await writeFile('./avatarcache/alice.png', image);
 Create an isolated instance when you want your own defaults or theme set:
 
 ```js
-import { createGenava } from 'genava';
+import { createComposatar } from '@baronvoninternet/composatar';
 
-const avatars = createGenava({ theme: 'classic', size: 96 });
+const avatars = createComposatar({ theme: 'classic', size: 96 });
 const image = await avatars.avatar('bob');
 ```
 
 `plan()` returns the selected parts and colors without rendering, which is useful for debugging or caching keys:
 
 ```js
-const plan = await genava.plan('alice@example.com');
+const plan = await composatar.plan('alice@example.com');
 ```
 
 ### Options
@@ -95,11 +95,11 @@ The same seed, theme, and options always produce the same PNG. Cache generated f
 `load()` registers a theme from a package name, directory, file URL, module, or in-memory definition:
 
 ```js
-import { createGenava } from 'genava';
+import { createComposatar } from '@baronvoninternet/composatar';
 
-const avatars = createGenava();
+const avatars = createComposatar();
 
-await avatars.load('genava-theme-robots');
+await avatars.load('composatar-theme-robots');
 await avatars.load('./themes/sketch');
 await avatars.load({
   name: 'badge',
@@ -121,8 +121,8 @@ A theme package can point at its definition from `package.json`:
 
 ```json
 {
-  "name": "genava-theme-robots",
-  "genava": {
+  "name": "composatar-theme-robots",
+  "composatar": {
     "theme": "./theme.json"
   }
 }
@@ -155,11 +155,11 @@ See `themes/lemm/theme.json` and `themes/classic/theme.json` for the built-in th
 ## CLI
 
 ```bash
-npx genava some-user-id --size 120 --out avatar.png
-npx genava some-user-id --theme classic --out classic.png
-npx genava some-user-id --background transparent --out avatar.png
-npx genava some-user-id --saturation 0.9 --out avatar.png
-npx genava some-user-id --load ./themes/sketch --theme sketch --out sketch.png
+npx @baronvoninternet/composatar some-user-id --size 120 --out avatar.png
+npx @baronvoninternet/composatar some-user-id --theme classic --out classic.png
+npx @baronvoninternet/composatar some-user-id --background transparent --out avatar.png
+npx @baronvoninternet/composatar some-user-id --saturation 0.9 --out avatar.png
+npx @baronvoninternet/composatar some-user-id --load ./themes/sketch --theme sketch --out sketch.png
 ```
 
 ## Development

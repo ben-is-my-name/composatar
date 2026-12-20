@@ -2,7 +2,7 @@ import { ThemeNotFoundError, ThemeValidationError } from './errors.js';
 import { planAvatar } from './planner.js';
 import { renderAvatar } from './render.js';
 import { loadBuiltinThemes, loadThemeSource } from './theme.js';
-export class Genava {
+export class Composatar {
     #themes = new Map();
     #defaults;
     #builtins;
@@ -63,7 +63,7 @@ export class Genava {
         }
     }
 }
-export function createGenava(options) {
-    return new Genava(options);
+export function createComposatar(options) {
+    return new Composatar(options);
 }
-//# sourceMappingURL=genava.js.map
+//# sourceMappingURL=composatar.js.map

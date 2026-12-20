@@ -1,9 +1,9 @@
-import { createGenava, Genava } from './genava.js';
-export { Genava, createGenava };
-export { GenavaError, ThemeNotFoundError, ThemeValidationError } from './errors.js';
-const genava = createGenava();
-export default genava;
-export const avatar = genava.avatar.bind(genava);
-export const load = genava.load.bind(genava);
-export const plan = genava.plan.bind(genava);
+import { createComposatar, Composatar } from './composatar.js';
+export { Composatar, createComposatar };
+export { ComposatarError, ThemeNotFoundError, ThemeValidationError } from './errors.js';
+const composatar = createComposatar();
+export default composatar;
+export const avatar = composatar.avatar.bind(composatar);
+export const load = composatar.load.bind(composatar);
+export const plan = composatar.plan.bind(composatar);
 //# sourceMappingURL=index.js.map

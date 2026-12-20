@@ -64,11 +64,11 @@ async function loadThemeFromString(source: string, options: LoadOptions): Promis
 async function loadThemeFromPackage(name: string, paths: string[]): Promise<LoadedTheme> {
   const packageDir = resolvePackageDir(name, paths);
   const manifest = await readJson(path.join(packageDir, 'package.json')) as {
-    genava?: string | { theme?: string; themes?: string[] };
+    composatar?: string | { theme?: string; themes?: string[] };
     main?: string;
   };
 
-  const configured = manifest.genava;
+  const configured = manifest.composatar;
   if (typeof configured === 'string') {
     return loadThemeFromPath(path.resolve(packageDir, configured));
   }
@@ -85,7 +85,7 @@ async function loadThemeFromPackage(name: string, paths: string[]): Promise<Load
     return loadThemeFromPath(path.resolve(packageDir, manifest.main));
   }
 
-  throw new ThemeValidationError(`Package "${name}" does not export a genava theme`);
+  throw new ThemeValidationError(`Package "${name}" does not export a composatar theme`);
 }
 
 async function loadThemeFromPath(target: string): Promise<LoadedTheme> {

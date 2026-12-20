@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 import { writeFile } from 'node:fs/promises';
-import { createGenava } from './genava.js';
+import { createComposatar } from './composatar.js';
 
 const args = process.argv.slice(2);
 
 if (args.length === 0 || args.includes('-h') || args.includes('--help')) {
-  console.log(`Usage: genava <seed> [options]
+  console.log(`Usage: composatar <seed> [options]
 
 Options:
   --theme <name>         Theme name (default: lemm)
@@ -24,7 +24,7 @@ if (!seed) {
   process.exit(1);
 }
 
-const genava = createGenava();
+const composatar = createComposatar();
 const options: { theme?: string; background?: string; size?: number; saturation?: number } = {};
 let outFile: string | null = null;
 
@@ -35,7 +35,7 @@ for (let i = 1; i < args.length; i += 1) {
     options.theme = next;
     i += 1;
   } else if (arg === '--load' && next) {
-    await genava.load(next);
+    await composatar.load(next);
     i += 1;
   } else if (arg === '--background' && next) {
     options.background = next;
@@ -56,7 +56,7 @@ for (let i = 1; i < args.length; i += 1) {
 }
 
 try {
-  const image = await genava.avatar(seed, options);
+  const image = await composatar.avatar(seed, options);
   if (outFile) {
     await writeFile(outFile, image);
   } else {

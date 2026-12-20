@@ -46,10 +46,10 @@ describe('theme loading', () => {
     };
     const assets = { 'body_1.png': await solidPng('#abcdef') };
     await writeThemeDirectory(path.join(dir, 'disk'), definition, assets);
-    await writeThemePackage(path.join(dir, 'genava-theme-disk'), 'genava-theme-disk', { ...definition, name: 'packed' }, assets);
+    await writeThemePackage(path.join(dir, 'composatar-theme-disk'), 'composatar-theme-disk', { ...definition, name: 'packed' }, assets);
 
     const fromDir = await loadThemeSource(path.join(dir, 'disk'));
-    const fromPackage = await loadThemeSource('genava-theme-disk', { paths: [dir] });
+    const fromPackage = await loadThemeSource('composatar-theme-disk', { paths: [dir] });
 
     assert.equal(fromDir.name, 'disk');
     assert.equal(fromPackage.name, 'packed');

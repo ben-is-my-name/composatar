@@ -1,12 +1,12 @@
-import { createGenava, Genava } from './genava.js';
+import { createComposatar, Composatar } from './composatar.js';
 
-export { Genava, createGenava };
-export { GenavaError, ThemeNotFoundError, ThemeValidationError } from './errors.js';
+export { Composatar, createComposatar };
+export { ComposatarError, ThemeNotFoundError, ThemeValidationError } from './errors.js';
 export type {
   AvatarOptions,
   AvatarPlan,
   ColorSpec,
-  GenavaOptions,
+  ComposatarOptions,
   LoadedTheme,
   LoadOptions,
   SaturationOption,
@@ -15,9 +15,9 @@ export type {
   ThemeSource,
 } from './types.js';
 
-const genava = createGenava();
+const composatar = createComposatar();
 
-export default genava;
-export const avatar = genava.avatar.bind(genava);
-export const load = genava.load.bind(genava);
-export const plan = genava.plan.bind(genava);
+export default composatar;
+export const avatar = composatar.avatar.bind(composatar);
+export const load = composatar.load.bind(composatar);
+export const plan = composatar.plan.bind(composatar);

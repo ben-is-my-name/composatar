@@ -1,7 +1,7 @@
-import type { AvatarOptions, AvatarPlan, GenavaOptions, LoadedTheme, LoadOptions, ThemeSource } from './types.js';
-export declare class Genava {
+import type { AvatarOptions, AvatarPlan, ComposatarOptions, LoadedTheme, LoadOptions, ThemeSource } from './types.js';
+export declare class Composatar {
     #private;
-    constructor(options?: GenavaOptions);
+    constructor(options?: ComposatarOptions);
     load(source: ThemeSource, options?: LoadOptions): Promise<this>;
     listThemes(): Promise<string[]>;
     hasTheme(name: string): Promise<boolean>;
@@ -9,5 +9,5 @@ export declare class Genava {
     plan(seed: string | number, options?: AvatarOptions): Promise<AvatarPlan>;
     avatar(seed: string | number, options?: AvatarOptions): Promise<Buffer>;
 }
-export declare function createGenava(options?: GenavaOptions): Genava;
-//# sourceMappingURL=genava.d.ts.map
+export declare function createComposatar(options?: ComposatarOptions): Composatar;
+//# sourceMappingURL=composatar.d.ts.map

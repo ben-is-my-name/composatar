@@ -1,6 +1,6 @@
 {
-  "name": "genava",
-  "version": "3.0.0",
+  "name": "@baronvoninternet/composatar",
+  "version": "1.0.0",
   "description": "Generate deterministic composite avatars from theme parts",
   "type": "module",
   "main": "./dist/index.js",
@@ -12,7 +12,7 @@
     }
   },
   "bin": {
-    "genava": "./dist/cli.js"
+    "composatar": "dist/cli.js"
   },
   "files": [
     "dist",
@@ -22,23 +22,26 @@
   ],
   "author": "Ben Irvin <ben@innerdvations.com> (https://github.com/innerdvations)",
   "keywords": [
-    "monsterid",
-    "monster",
     "avatar",
+    "composite",
+    "identicon",
+    "monsterid",
     "image",
     "gravatar",
-    "composite",
     "generate"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/innerdvations/genava.git"
+    "url": "git+https://github.com/innerdvations/genava.git"
   },
   "bugs": {
     "url": "https://github.com/innerdvations/genava/issues"
   },
   "homepage": "https://github.com/innerdvations/genava",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=20"
   },
@@ -48,7 +51,7 @@
     "test": "node --test test/unit/*.test.js test/integration/*.test.js",
     "test:unit": "tsc && node --test test/unit/*.test.js",
     "test:integration": "tsc && node --test test/integration/*.test.js",
-    "genava": "node ./dist/cli.js"
+    "composatar": "node ./dist/cli.js"
   },
   "dependencies": {
     "sharp": "^0.35.6"

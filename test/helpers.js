@@ -20,7 +20,7 @@ export async function solidPng(color, size = 16) {
   }).png().toBuffer();
 }
 
-export async function makeTempDir(prefix = 'genava-') {
+export async function makeTempDir(prefix = 'composatar-') {
   return mkdtemp(path.join(os.tmpdir(), prefix));
 }
 
@@ -39,7 +39,7 @@ export async function writeThemePackage(root, packageName, definition, assets = 
     name: packageName,
     version: '1.0.0',
     type: 'module',
-    genava: { theme: './theme.json' },
+    composatar: { theme: './theme.json' },
   }, null, 2));
   return writeThemeDirectory(root, definition, assets);
 }

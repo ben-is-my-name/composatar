@@ -55,7 +55,7 @@ export interface AvatarOptions {
   saturation?: SaturationOption;
 }
 
-export interface GenavaOptions {
+export interface ComposatarOptions {
   theme?: string;
   background?: string;
   size?: number;

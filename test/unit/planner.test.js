@@ -1,22 +1,22 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { Genava } from '../../dist/genava.js';
+import { Composatar } from '../../dist/composatar.js';
 import { planAvatar } from '../../dist/planner.js';
 import { loadThemeDefinition } from '../../dist/theme.js';
 import { solidPng } from '../helpers.js';
 
 describe('planner', () => {
   it('selects the same parts for the same seed', async () => {
-    const genava = new Genava();
-    const first = await genava.plan('repeat-me', { theme: 'lemm' });
-    const second = await genava.plan('repeat-me', { theme: 'lemm' });
+    const composatar = new Composatar();
+    const first = await composatar.plan('repeat-me', { theme: 'lemm' });
+    const second = await composatar.plan('repeat-me', { theme: 'lemm' });
     assert.deepEqual(first, second);
   });
 
   it('selects different parts for different seeds', async () => {
-    const genava = new Genava();
-    const first = await genava.plan('alpha');
-    const second = await genava.plan('beta');
+    const composatar = new Composatar();
+    const first = await composatar.plan('alpha');
+    const second = await composatar.plan('beta');
     assert.notDeepEqual(first.layers, second.layers);
   });
 

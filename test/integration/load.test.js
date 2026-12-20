@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
-import { createGenava } from '../../dist/index.js';
+import { createComposatar } from '../../dist/index.js';
 import { ThemeNotFoundError } from '../../dist/errors.js';
 import { isPng, makeTempDir, solidPng, writeThemeDirectory, writeThemePackage } from '../helpers.js';
 
@@ -25,16 +25,16 @@ describe('theme.load', () => {
     };
 
     await writeThemeDirectory(path.join(dir, 'blocks'), definition, assets);
-    await writeThemePackage(path.join(dir, 'node_modules', 'genava-theme-blocks'), 'genava-theme-blocks', {
+    await writeThemePackage(path.join(dir, 'node_modules', 'composatar-theme-blocks'), 'composatar-theme-blocks', {
       ...definition,
       name: 'packed-blocks',
     }, assets);
 
-    const genava = createGenava({ builtins: false });
-    await genava.load(path.join(dir, 'blocks'));
-    await genava.load(pathToFileURL(path.join(dir, 'blocks', 'theme.json')));
-    await genava.load('genava-theme-blocks', { paths: [dir] });
-    await genava.load({
+    const composatar = createComposatar({ builtins: false });
+    await composatar.load(path.join(dir, 'blocks'));
+    await composatar.load(pathToFileURL(path.join(dir, 'blocks', 'theme.json')));
+    await composatar.load('composatar-theme-blocks', { paths: [dir] });
+    await composatar.load({
       name: 'memory-blocks',
       width: 16,
       height: 16,
@@ -43,10 +43,10 @@ describe('theme.load', () => {
       ],
     });
 
-    assert.deepEqual(await genava.listThemes(), ['blocks', 'memory-blocks', 'packed-blocks']);
+    assert.deepEqual(await composatar.listThemes(), ['blocks', 'memory-blocks', 'packed-blocks']);
 
     for (const theme of ['blocks', 'packed-blocks', 'memory-blocks']) {
-      const image = await genava.avatar('seed', { theme });
+      const image = await composatar.avatar('seed', { theme });
       assert.equal(isPng(image), true);
       const meta = await sharp(image).metadata();
       assert.equal(meta.width, 16);
@@ -54,7 +54,7 @@ describe('theme.load', () => {
   });
 
   it('throws when a requested theme is missing', async () => {
-    const genava = createGenava();
-    await assert.rejects(() => genava.avatar('seed', { theme: 'nope' }), ThemeNotFoundError);
+    const composatar = createComposatar();
+    await assert.rejects(() => composatar.avatar('seed', { theme: 'nope' }), ThemeNotFoundError);
   });
 });

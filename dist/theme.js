@@ -41,7 +41,7 @@ async function loadThemeFromString(source, options) {
 async function loadThemeFromPackage(name, paths) {
     const packageDir = resolvePackageDir(name, paths);
     const manifest = await readJson(path.join(packageDir, 'package.json'));
-    const configured = manifest.genava;
+    const configured = manifest.composatar;
     if (typeof configured === 'string') {
         return loadThemeFromPath(path.resolve(packageDir, configured));
     }
@@ -57,7 +57,7 @@ async function loadThemeFromPackage(name, paths) {
     if (manifest.main) {
         return loadThemeFromPath(path.resolve(packageDir, manifest.main));
     }
-    throw new ThemeValidationError(`Package "${name}" does not export a genava theme`);
+    throw new ThemeValidationError(`Package "${name}" does not export a composatar theme`);
 }
 async function loadThemeFromPath(target) {
     const info = await stat(target).catch((cause) => {

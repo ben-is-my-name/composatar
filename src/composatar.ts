@@ -5,19 +5,19 @@ import { loadBuiltinThemes, loadThemeSource } from './theme.js';
 import type {
   AvatarOptions,
   AvatarPlan,
-  GenavaOptions,
+  ComposatarOptions,
   LoadedTheme,
   LoadOptions,
   ThemeSource,
 } from './types.js';
 
-export class Genava {
+export class Composatar {
   readonly #themes = new Map<string, LoadedTheme>();
-  readonly #defaults: Required<Pick<GenavaOptions, 'theme' | 'background'>> & Pick<GenavaOptions, 'size' | 'saturation'>;
+  readonly #defaults: Required<Pick<ComposatarOptions, 'theme' | 'background'>> & Pick<ComposatarOptions, 'size' | 'saturation'>;
   readonly #builtins: boolean;
   #ready: Promise<void> | null = null;
 
-  constructor(options: GenavaOptions = {}) {
+  constructor(options: ComposatarOptions = {}) {
     this.#defaults = {
       theme: options.theme ?? 'lemm',
       background: options.background ?? '#ffffff',
@@ -85,6 +85,6 @@ export class Genava {
   }
 }
 
-export function createGenava(options?: GenavaOptions): Genava {
-  return new Genava(options);
+export function createComposatar(options?: ComposatarOptions): Composatar {
+  return new Composatar(options);
 }
