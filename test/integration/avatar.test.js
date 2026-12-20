@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import sharp from 'sharp';
 import composatar, { createComposatar } from '../../dist/index.js';
-import { isPng } from '../helpers.js';
+import { decode, isPng } from '../helpers.js';
 
 describe('avatar generation', () => {
   it('renders the built-in lemm theme by default', async () => {
@@ -10,10 +9,9 @@ describe('avatar generation', () => {
     const plan = await composatar.plan('default123');
     assert.equal(plan.theme, 'lemm');
     assert.equal(isPng(image), true);
-    const meta = await sharp(image).metadata();
+    const meta = await decode(image);
     assert.equal(meta.width, 120);
     assert.equal(meta.height, 120);
-    assert.equal(meta.format, 'png');
   });
 
   it('renders the classic theme when requested', async () => {
@@ -50,9 +48,9 @@ describe('avatar generation', () => {
 
   it('renders a colorized lemm avatar on a white background', async () => {
     const image = await composatar.avatar('a232h42h', { theme: 'lemm' });
-    const { data, info } = await sharp(image).raw().toBuffer({ resolveWithObject: true });
+    const { data } = await decode(image);
     let colorful = 0;
-    for (let i = 0; i < data.length; i += info.channels) {
+    for (let i = 0; i < data.length; i += 4) {
       const red = data[i];
       const green = data[i + 1];
       const blue = data[i + 2];
@@ -72,16 +70,16 @@ describe('avatar generation', () => {
 
   it('resizes and supports transparent backgrounds', async () => {
     const resized = await composatar.avatar('sized', { size: 64 });
-    const resizedMeta = await sharp(resized).metadata();
+    const resizedMeta = await decode(resized);
     assert.equal(resizedMeta.width, 64);
     assert.equal(resizedMeta.height, 64);
 
     const transparent = await composatar.avatar('ghost', { background: 'transparent' });
-    const { data } = await sharp(transparent).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const { data } = await decode(transparent);
     assert.equal(data[3], 0);
 
     const lemm = await composatar.avatar('ghost', { theme: 'lemm', background: 'transparent' });
-    const lemmRaw = await sharp(lemm).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const lemmRaw = await decode(lemm);
     assert.equal(lemmRaw.data[3], 0);
   });
 
@@ -109,9 +107,8 @@ describe('avatar generation', () => {
   it('uses constructor defaults', async () => {
     const custom = createComposatar({ theme: 'lemm', size: 48, background: '#112233' });
     const image = await custom.avatar('defaults');
-    const meta = await sharp(image).metadata();
+    const meta = await decode(image);
     assert.equal(meta.width, 48);
-    const { data } = await sharp(image).raw().toBuffer({ resolveWithObject: true });
-    assert.deepEqual([data[0], data[1], data[2]], [0x11, 0x22, 0x33]);
+    assert.deepEqual([meta.data[0], meta.data[1], meta.data[2]], [0x11, 0x22, 0x33]);
   });
 });

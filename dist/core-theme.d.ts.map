@@ -1,0 +1,1 @@
+{"version":3,"file":"core-theme.d.ts","sourceRoot":"","sources":["../src/core-theme.ts"],"names":[],"mappings":"AAGA,OAAO,KAAK,EAAE,WAAW,EAAE,YAAY,EAAE,WAAW,EAAE,MAAM,YAAY,CAAC;AAEzE,wBAAgB,0BAA0B,IAAI,YAAY,CAKzD;AAED,wBAAsB,uBAAuB,CAAC,MAAM,EAAE,WAAW,GAAG,OAAO,CAAC,WAAW,CAAC,CAOvF;AAED,wBAAsB,yBAAyB,IAAI,OAAO,CAAC,WAAW,EAAE,CAAC,CAUxE"}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { writeFile } from 'node:fs/promises';
-import { createComposatar } from './composatar.js';
+import { createComposatar } from './index.js';
 
 const args = process.argv.slice(2);
 

@@ -2,7 +2,7 @@
 
 Generate a deterministic composite avatar from a seed. A theme supplies layered parts; composatar selects those parts from the seed and renders a PNG.
 
-The npm package is `@baronvoninternet/composatar`. It is a general avatar generator. Themes decide what the parts look like. The source repository is [innerdvations/composatar](https://github.com/innerdvations/composatar). Two themes ship with it:
+The npm package is `@baronvoninternet/composatar`. It is a general avatar generator. Themes decide what the parts look like. The source repository is [innerdvations/composatar](https://github.com/innerdvations/composatar). The renderer is portable JavaScript, so the same package runs in Node, browsers, and other modern runtimes. Two themes ship with it:
 
 - `lemm` is the default. It uses Katherine Garner's hand-drawn MonsterID parts, with seeded HSL colorization.
 - `classic` uses Andreas Gohr's MonsterID parts, with a seed-based body color.
@@ -37,7 +37,7 @@ Transparent examples have no fill, so they take on the page background.
 npm install @baronvoninternet/composatar
 ```
 
-Node.js 20 or newer is required.
+The default Node entry needs Node.js 20 or newer. Browser and edge builds can import the portable core.
 
 From a clone of this repository:
 
@@ -58,6 +58,17 @@ const image = await composatar.avatar('alice@example.com', {
 });
 
 await writeFile('./avatarcache/alice.png', image);
+```
+
+In a browser or another runtime without a filesystem, import the portable core and load in-memory theme assets:
+
+```js
+import composatar from '@baronvoninternet/composatar/core';
+
+const image = await composatar.avatar('alice@example.com', {
+  size: 128,
+  background: '#ffffff',
+});
 ```
 
 Create an isolated instance when you want your own defaults or theme set:
@@ -88,11 +99,11 @@ Lemm keeps its original saturation range unless `saturation` is set. Parts marke
 
 The classic theme recolors each body from the seed, so the same body shape can appear in different colors.
 
-The same seed, theme, and options always produce the same PNG. Cache generated files if you serve the same seed often.
+The same seed, theme, and options always produce the same PNG. Seeds are hashed with SHA-256, so avatars from the earlier MD5-based release will not match. Cache generated files if you serve the same seed often.
 
 ## Loading themes
 
-`load()` registers a theme from a package name, directory, file URL, module, or in-memory definition:
+On Node, `load()` registers a theme from a package name, directory, file URL, module, or in-memory definition. The portable core accepts modules and in-memory definitions:
 
 ```js
 import { createComposatar } from '@baronvoninternet/composatar';

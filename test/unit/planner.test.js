@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { Composatar } from '../../dist/composatar.js';
+import { Composatar } from '../../dist/index.js';
 import { planAvatar } from '../../dist/planner.js';
 import { loadThemeDefinition } from '../../dist/theme.js';
 import { solidPng } from '../helpers.js';
@@ -31,8 +31,8 @@ describe('planner', () => {
       ],
     });
 
-    const plan = planAvatar(theme, 'palette-seed');
-    const again = planAvatar(theme, 'palette-seed');
+    const plan = await planAvatar(theme, 'palette-seed');
+    const again = await planAvatar(theme, 'palette-seed');
     assert.deepEqual(plan.layers.map((layer) => layer.variant), again.layers.map((layer) => layer.variant));
     assert.equal(plan.layers[0].color?.type, 'hsl');
     assert.ok(plan.palette.body);
@@ -59,7 +59,7 @@ describe('planner', () => {
         variants: ['pale'],
       }],
     };
-    const plan = planAvatar(paleTheme, 'white-arms');
+    const plan = await planAvatar(paleTheme, 'white-arms');
     assert.deepEqual(plan.layers[0].color, { type: 'white' });
   });
 });

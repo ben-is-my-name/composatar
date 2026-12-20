@@ -1,10 +1,17 @@
-import { createHash } from 'node:crypto';
-
 export type Rng = () => number;
 
-export function seedFromString(value: string | number): number {
-  const hex = createHash('md5').update(String(value)).digest('hex').slice(0, 6);
-  return Number.parseInt(hex, 16);
+export async function seedFromString(value: string | number): Promise<number> {
+  const digest = await globalThis.crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(String(value)),
+  );
+  const bytes = new Uint8Array(digest);
+  return (
+    ((bytes[0] ?? 0) << 24)
+    | ((bytes[1] ?? 0) << 16)
+    | ((bytes[2] ?? 0) << 8)
+    | (bytes[3] ?? 0)
+  ) >>> 0;
 }
 
 export function createRng(seed: number): Rng {

@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 node_modules/
+.pnpm-store/
 .DS_Store
 LOCAL-SECRETS.md
 *.bak
@@ -9,3 +10,4 @@ build/
 *.tsbuildinfo
 coverage/
 preview/
+src/generated/

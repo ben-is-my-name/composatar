@@ -2,10 +2,9 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import sharp from 'sharp';
 import { createComposatar } from '../../dist/index.js';
 import { ThemeNotFoundError } from '../../dist/errors.js';
-import { isPng, makeTempDir, solidPng, writeThemeDirectory, writeThemePackage } from '../helpers.js';
+import { decode, isPng, makeTempDir, solidPng, writeThemeDirectory, writeThemePackage } from '../helpers.js';
 
 describe('theme.load', () => {
   it('loads themes from a directory, file URL, package, and object', async () => {
@@ -48,7 +47,7 @@ describe('theme.load', () => {
     for (const theme of ['blocks', 'packed-blocks', 'memory-blocks']) {
       const image = await composatar.avatar('seed', { theme });
       assert.equal(isPng(image), true);
-      const meta = await sharp(image).metadata();
+      const meta = await decode(image);
       assert.equal(meta.width, 16);
     }
   });

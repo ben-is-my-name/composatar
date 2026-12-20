@@ -1,7 +1,7 @@
 import { createRng, pick, seedFromString } from './rng.js';
 import { resolveColor } from './color.js';
-export function planAvatar(theme, seed, background, saturation) {
-    const numericSeed = seedFromString(seed);
+export async function planAvatar(theme, seed, background, saturation) {
+    const numericSeed = await seedFromString(seed);
     const palette = buildPalette(theme, numericSeed, saturation);
     const rng = createRng(numericSeed);
     const layers = theme.layers.map((layer) => {

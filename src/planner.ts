@@ -2,13 +2,13 @@ import { createRng, pick, seedFromString } from './rng.js';
 import { resolveColor } from './color.js';
 import type { AvatarPlan, LayerColor, LoadedTheme, PlannedLayer, ResolvedColor, SaturationOption, VariantId } from './types.js';
 
-export function planAvatar(
+export async function planAvatar(
   theme: LoadedTheme,
   seed: string | number,
   background?: string,
   saturation?: SaturationOption,
-): AvatarPlan {
-  const numericSeed = seedFromString(seed);
+): Promise<AvatarPlan> {
+  const numericSeed = await seedFromString(seed);
   const palette = buildPalette(theme, numericSeed, saturation);
   const rng = createRng(numericSeed);
   const layers: PlannedLayer[] = theme.layers.map((layer) => {

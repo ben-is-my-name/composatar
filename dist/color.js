@@ -1,4 +1,5 @@
-import sharp from 'sharp';
+import { decodePng, encodePng } from './png.js';
+import { cloneRaster } from './raster.js';
 import { randomHue } from './rng.js';
 const ALPHA_CUTOFF = 16;
 const DEFAULT_SATURATION_MIN = 0.25;
@@ -33,10 +34,13 @@ export function resolveColor(spec, rng, saturation) {
 export async function applyColor(input, color, background = '#ffffff') {
     if (!color)
         return input;
-    const { data, info } = await sharp(input)
-        .ensureAlpha()
-        .raw()
-        .toBuffer({ resolveWithObject: true });
+    return encodePng(applyColorToRaster(await decodePng(input), color, background));
+}
+export function applyColorToRaster(input, color, background = '#ffffff') {
+    if (!color)
+        return input;
+    const raster = cloneRaster(input);
+    const { data } = raster;
     const tone = backgroundTone(background);
     for (let i = 0; i < data.length; i += 4) {
         const alpha = data[i + 3] ?? 0;
@@ -72,15 +76,7 @@ export async function applyColor(input, color, background = '#ffffff') {
             data[i + 2] = nextBlue;
         }
     }
-    return sharp(data, {
-        raw: {
-            width: info.width,
-            height: info.height,
-            channels: 4,
-        },
-    })
-        .png()
-        .toBuffer();
+    return raster;
 }
 export function hslToRgb(hue, saturation, lightness) {
     if (saturation === 0) {
@@ -108,6 +104,29 @@ export function backgroundTone(background) {
 }
 export function isTransparentBackground(background) {
     return background === 'transparent' || background === 'none';
+}
+export function parseBackgroundRgb(background) {
+    const value = background.trim().toLowerCase();
+    if (value === 'white')
+        return [255, 255, 255];
+    if (value === 'black')
+        return [0, 0, 0];
+    const hex = value.startsWith('#') ? value.slice(1) : value;
+    if (/^[0-9a-f]{3}$/.test(hex)) {
+        return [
+            Number.parseInt(`${hex.charAt(0)}${hex.charAt(0)}`, 16),
+            Number.parseInt(`${hex.charAt(1)}${hex.charAt(1)}`, 16),
+            Number.parseInt(`${hex.charAt(2)}${hex.charAt(2)}`, 16),
+        ];
+    }
+    if (/^[0-9a-f]{6}$/.test(hex)) {
+        return [
+            Number.parseInt(hex.slice(0, 2), 16),
+            Number.parseInt(hex.slice(2, 4), 16),
+            Number.parseInt(hex.slice(4, 6), 16),
+        ];
+    }
+    return null;
 }
 function resolveSaturation(rng, specSaturation, option) {
     if (typeof option === 'number')
@@ -166,29 +185,6 @@ function rgbToHsl(red, green, blue) {
             hue = (r - g) / delta + 4;
     }
     return [hue / 6, saturation, lightness];
-}
-function parseBackgroundRgb(background) {
-    const value = background.trim().toLowerCase();
-    if (value === 'white')
-        return [255, 255, 255];
-    if (value === 'black')
-        return [0, 0, 0];
-    const hex = value.startsWith('#') ? value.slice(1) : value;
-    if (/^[0-9a-f]{3}$/.test(hex)) {
-        return [
-            Number.parseInt(`${hex.charAt(0)}${hex.charAt(0)}`, 16),
-            Number.parseInt(`${hex.charAt(1)}${hex.charAt(1)}`, 16),
-            Number.parseInt(`${hex.charAt(2)}${hex.charAt(2)}`, 16),
-        ];
-    }
-    if (/^[0-9a-f]{6}$/.test(hex)) {
-        return [
-            Number.parseInt(hex.slice(0, 2), 16),
-            Number.parseInt(hex.slice(2, 4), 16),
-            Number.parseInt(hex.slice(4, 6), 16),
-        ];
-    }
-    return null;
 }
 function clamp01(value) {
     return Math.min(1, Math.max(0, value));

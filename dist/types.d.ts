@@ -1,3 +1,4 @@
+import type { Bytes } from './bytes.js';
 export type VariantId = string | number;
 export type ColorSpec = 'random' | 'white' | 'fill' | {
     hue?: number | [number, number];
@@ -12,7 +13,7 @@ export interface ThemeLayerDefinition {
     name: string;
     variants: number | VariantId[];
     color?: LayerColor;
-    assets?: Record<string, Buffer | string>;
+    assets?: Record<string, Bytes | string>;
 }
 export interface ThemeDefinition {
     name: string;
@@ -22,7 +23,7 @@ export interface ThemeDefinition {
     height?: number;
     background?: string | {
         color?: string;
-        image?: string | Buffer;
+        image?: string | Bytes;
     };
     palette?: Record<string, ColorSpec>;
     layers: ThemeLayerDefinition[];
@@ -75,7 +76,7 @@ export interface LoadedLayer {
     name: string;
     variants: VariantId[];
     color: LayerColor | null;
-    read(variant: VariantId): Promise<Buffer>;
+    read(variant: VariantId): Promise<Bytes>;
 }
 export interface LoadedTheme {
     name: string;
@@ -84,8 +85,13 @@ export interface LoadedTheme {
     width: number;
     height: number;
     backgroundColor: string;
-    backgroundImage: Buffer | null;
+    backgroundImage: Bytes | null;
     palette: Record<string, ColorSpec> | null;
     layers: LoadedLayer[];
 }
+export interface ThemeRuntime {
+    loadSource(source: ThemeSource, options?: LoadOptions): Promise<LoadedTheme>;
+    loadBuiltins(): Promise<LoadedTheme[]>;
+}
+export type AssetReader = (assetPath: string) => Promise<Bytes>;
 //# sourceMappingURL=types.d.ts.map

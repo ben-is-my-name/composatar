@@ -1,12 +1,27 @@
 {
   "name": "@baronvoninternet/composatar",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Generate deterministic composite avatars from theme parts",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
+      "node": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "default": {
+        "types": "./dist/core.d.ts",
+        "import": "./dist/core.js"
+      }
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./node": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
@@ -46,15 +61,13 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc && chmod +x dist/cli.js",
-    "pretest": "tsc && chmod +x dist/cli.js",
+    "embed": "node scripts/embed-themes.mjs",
+    "build": "node scripts/embed-themes.mjs && tsc && chmod +x dist/cli.js",
+    "pretest": "node scripts/embed-themes.mjs && tsc && chmod +x dist/cli.js",
     "test": "node --test test/unit/*.test.js test/integration/*.test.js",
-    "test:unit": "tsc && node --test test/unit/*.test.js",
-    "test:integration": "tsc && node --test test/integration/*.test.js",
+    "test:unit": "node scripts/embed-themes.mjs && tsc && node --test test/unit/*.test.js",
+    "test:integration": "node scripts/embed-themes.mjs && tsc && node --test test/integration/*.test.js",
     "composatar": "node ./dist/cli.js"
-  },
-  "dependencies": {
-    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

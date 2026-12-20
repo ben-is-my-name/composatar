@@ -4,11 +4,14 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ThemeNotFoundError, ThemeValidationError } from './errors.js';
-const SAFE_NAME = /^[A-Za-z0-9._-]+$/;
+import { builtinThemeNames, loadThemeDefinition as loadThemeDefinitionPortable, unwrapTheme, } from './theme-load.js';
 const builtinsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'themes');
-export const builtinThemeNames = ['lemm', 'classic'];
+export { builtinThemeNames };
 export function builtinThemePath(name) {
     return path.join(builtinsDir, name);
+}
+export async function loadThemeDefinition(definition, root) {
+    return loadThemeDefinitionPortable(definition, root ? createFileReader(root) : undefined);
 }
 export async function loadThemeSource(source, options = {}) {
     if (source instanceof URL) {
@@ -21,6 +24,12 @@ export async function loadThemeSource(source, options = {}) {
 }
 export async function loadBuiltinThemes() {
     return Promise.all(builtinThemeNames.map((name) => loadThemeFromDirectory(builtinThemePath(name), name)));
+}
+export function createNodeThemeRuntime() {
+    return {
+        loadSource: loadThemeSource,
+        loadBuiltins: loadBuiltinThemes,
+    };
 }
 async function loadThemeFromString(source, options) {
     const paths = options.paths ?? [process.cwd()];
@@ -88,117 +97,11 @@ async function loadThemeFromDirectory(directory, fallbackName) {
     }
     throw new ThemeValidationError(`No theme.json found in ${directory}`);
 }
-export async function loadThemeDefinition(definition, root) {
-    if (!definition || typeof definition !== 'object') {
-        throw new ThemeValidationError('Theme definition must be an object');
-    }
-    if (!definition.name || !SAFE_NAME.test(definition.name)) {
-        throw new ThemeValidationError('Theme name must use letters, numbers, dots, underscores, or hyphens');
-    }
-    if (!Array.isArray(definition.layers) || definition.layers.length === 0) {
-        throw new ThemeValidationError(`Theme "${definition.name}" must declare at least one layer`);
-    }
-    const width = Number(definition.width ?? 120);
-    const height = Number(definition.height ?? 120);
-    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) {
-        throw new ThemeValidationError(`Theme "${definition.name}" has an invalid size`);
-    }
-    const background = normalizeBackground(definition.background);
-    const backgroundImage = await readOptionalImage(background.image, root);
-    const layers = await Promise.all(definition.layers.map((layer) => loadLayer(definition.name, layer, root)));
-    return {
-        name: definition.name,
-        author: definition.author,
-        version: definition.version,
-        width,
-        height,
-        backgroundColor: background.color,
-        backgroundImage,
-        palette: definition.palette ?? null,
-        layers,
+function createFileReader(root) {
+    return async (assetPath) => {
+        const filePath = path.isAbsolute(assetPath) ? assetPath : path.join(root, assetPath);
+        return readFile(filePath);
     };
-}
-async function loadLayer(themeName, layer, root) {
-    if (!layer?.name || !SAFE_NAME.test(layer.name)) {
-        throw new ThemeValidationError(`Theme "${themeName}" has an invalid layer name`);
-    }
-    const variants = expandVariants(layer.variants, themeName, layer.name);
-    const assets = layer.assets ?? {};
-    return {
-        name: layer.name,
-        variants,
-        color: layer.color ?? null,
-        async read(variant) {
-            const key = String(variant);
-            const asset = assets[key];
-            if (Buffer.isBuffer(asset))
-                return asset;
-            if (typeof asset === 'string') {
-                return readFile(resolveAssetPath(asset, root));
-            }
-            if (!root) {
-                throw new ThemeValidationError(`Theme "${themeName}" is missing asset ${layer.name}_${key}`);
-            }
-            const filePath = path.join(root, `${layer.name}_${key}.png`);
-            try {
-                return await readFile(filePath);
-            }
-            catch (cause) {
-                throw new ThemeValidationError(`Missing theme part ${filePath}`, { cause });
-            }
-        },
-    };
-}
-function expandVariants(variants, themeName, layerName) {
-    if (typeof variants === 'number') {
-        if (!Number.isInteger(variants) || variants < 1) {
-            throw new ThemeValidationError(`Theme "${themeName}" layer "${layerName}" has an invalid variant count`);
-        }
-        return Array.from({ length: variants }, (_, index) => index + 1);
-    }
-    if (!Array.isArray(variants) || variants.length === 0) {
-        throw new ThemeValidationError(`Theme "${themeName}" layer "${layerName}" must declare variants`);
-    }
-    for (const variant of variants) {
-        if (!SAFE_NAME.test(String(variant))) {
-            throw new ThemeValidationError(`Theme "${themeName}" layer "${layerName}" has an unsafe variant`);
-        }
-    }
-    return variants;
-}
-function normalizeBackground(background) {
-    if (!background)
-        return { color: '#ffffff' };
-    if (typeof background === 'string') {
-        if (background.endsWith('.png'))
-            return { color: '#ffffff', image: background };
-        return { color: background };
-    }
-    return {
-        color: background.color ?? '#ffffff',
-        image: background.image,
-    };
-}
-async function readOptionalImage(image, root) {
-    if (!image)
-        return null;
-    if (Buffer.isBuffer(image))
-        return image;
-    const filePath = resolveAssetPath(image, root);
-    if (!(await exists(filePath)))
-        return null;
-    return readFile(filePath);
-}
-function unwrapTheme(source) {
-    if ('layers' in source && Array.isArray(source.layers)) {
-        return source;
-    }
-    const module = source;
-    if (module.theme)
-        return module.theme;
-    if (module.default)
-        return module.default;
-    throw new ThemeValidationError('Theme module must export a theme definition');
 }
 function resolvePackageDir(name, paths) {
     for (const base of paths) {
@@ -227,14 +130,6 @@ function resolvePackageDir(name, paths) {
         }
     }
     throw new ThemeNotFoundError(name);
-}
-function resolveAssetPath(asset, root) {
-    if (path.isAbsolute(asset))
-        return asset;
-    if (!root) {
-        throw new ThemeValidationError(`Relative asset "${asset}" requires a theme directory`);
-    }
-    return path.join(root, asset);
 }
 function isPathLike(value) {
     return value.startsWith('.') || value.startsWith('/') || value.startsWith('file:') || value.includes('\\') || value.includes('/');

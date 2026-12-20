@@ -1,13 +1,13 @@
 import { ThemeNotFoundError, ThemeValidationError } from './errors.js';
 import { planAvatar } from './planner.js';
 import { renderAvatar } from './render.js';
-import { loadBuiltinThemes, loadThemeSource } from './theme.js';
 export class Composatar {
     #themes = new Map();
     #defaults;
     #builtins;
+    #runtime;
     #ready = null;
-    constructor(options = {}) {
+    constructor(options = {}, runtime) {
         this.#defaults = {
             theme: options.theme ?? 'lemm',
             background: options.background ?? '#ffffff',
@@ -15,10 +15,11 @@ export class Composatar {
             saturation: options.saturation,
         };
         this.#builtins = options.builtins ?? true;
+        this.#runtime = runtime;
     }
     async load(source, options) {
         await this.#ensureReady();
-        const theme = await loadThemeSource(source, options);
+        const theme = await this.#runtime.loadSource(source, options);
         this.#themes.set(theme.name, theme);
         return this;
     }
@@ -42,7 +43,7 @@ export class Composatar {
             throw new ThemeValidationError('seed is required to generate an avatar');
         }
         const theme = await this.getTheme(options.theme ?? this.#defaults.theme);
-        return planAvatar(theme, seed, options.background ?? this.#defaults.background, options.saturation ?? this.#defaults.saturation);
+        return await planAvatar(theme, seed, options.background ?? this.#defaults.background, options.saturation ?? this.#defaults.saturation);
     }
     async avatar(seed, options = {}) {
         const plan = await this.plan(seed, options);
@@ -58,12 +59,12 @@ export class Composatar {
     async #loadBuiltins() {
         if (!this.#builtins)
             return;
-        for (const theme of await loadBuiltinThemes()) {
+        for (const theme of await this.#runtime.loadBuiltins()) {
             this.#themes.set(theme.name, theme);
         }
     }
 }
-export function createComposatar(options) {
-    return new Composatar(options);
+export function createComposatar(options, runtime) {
+    return new Composatar(options, runtime);
 }
 //# sourceMappingURL=composatar.js.map
